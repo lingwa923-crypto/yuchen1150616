@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>懷舊柑仔店與市場買物認知紙本教案生成器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --ink: #221e1a;
+      --ink-soft: #5c534c;
+      --paper: #f4eae1;
+      --paper-card: #fcf9f5;
+      --line: #e3d5c5;
+      --line-strong: #c2af9a;
+      --accent: #a64b2a;       /* 復古紅磚/紅土色 */
+      --accent-deep: #702f17;
+      --accent-blue: #2a5c70;  /* 復古青藍色 */
+      --rule: #3d2f26;
+      --answer: #9e2a2b;
+      --coin-50: #cca025;
+      --coin-10: #b58d53;
+      --coin-5: #cca025;
+      --coin-1: #c58661;
+      --bill-100: #e06d6d;
+      --bill-500: #a18a68;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: 
+        radial-gradient(circle at 10% 10%, #fbf8f3 0%, transparent 60%),
+        radial-gradient(circle at 90% 90%, #efe7dc 0%, transparent 60%),
+        var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 32px 20px 80px;
+    }
+
+    .shell { max-width: 1180px; margin: 0 auto; }
+
+    header.app { text-align: center; margin-bottom: 28px; }
+    header.app .eyebrow {
+      font-size: 13px;
+      letter-spacing: .35em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    header.app h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: .06em;
+      color: var(--accent-deep);
+    }
+    header.app .sub {
+      margin-top: 8px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      letter-spacing: .05em;
+    }
+
+    .panel {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: 0 1px 0 #fff inset, 0 16px 36px -24px rgba(60,45,35,0.4);
+      margin-bottom: 24px;
+    }
+    .panel h2 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 17px;
+      letter-spacing: .12em;
+      color: var(--accent-deep);
+      margin-bottom: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel h2::before {
+      content: "";
+      width: 16px;
+      height: 3px;
+      background: var(--accent);
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px 26px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    select, input[type=text], input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fffdfb;
+      color: var(--ink);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(166, 75, 42, 0.15);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      letter-spacing: .06em;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      background: #fffdfb;
+      transition: all .15s;
+      color: var(--ink-soft);
+    }
+    .chip.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-deep);
+      box-shadow: 0 4px 10px -4px rgba(166, 75, 42, 0.6);
+    }
+
+    .toggles { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+    .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; font-weight: 500; }
+    .switch input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    .seedrow { display: flex; gap: 10px; align-items: flex-end; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+
+    button.btn {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 15px;
+      letter-spacing: .1em;
+      padding: 13px 30px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .12s, box-shadow .12s, background .15s;
+    }
+    .btn-primary { background: var(--accent-deep); color: #fffdfb; box-shadow: 0 10px 24px -10px rgba(112,47,23,0.7); }
+    .btn-primary:hover { transform: translateY(-2px); background: #55210e; }
+    .btn-ghost { background: transparent; color: var(--accent-deep); border: 1px solid var(--line-strong); }
+    .btn-ghost:hover { background: #fcf4ec; }
+    .btn-regen { background: var(--accent-blue); color: #fff; border: none; box-shadow: 0 6px 16px -6px rgba(42,92,112,0.6); }
+    .btn-regen:hover { background: #1c3e4c; transform: translateY(-1px); }
+    
+    .btn-download {
+      background: linear-gradient(135deg, #a64b2a 0%, #702f17 100%);
+      color: #fff; font-size: 17px; padding: 16px 40px; border-radius: 12px;
+      box-shadow: 0 12px 28px -10px rgba(166,75,42,0.7), 0 2px 0 #fff inset;
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .btn-download:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -10px rgba(166,75,42,0.85); }
+    .btn-download:active { transform: translateY(0); }
+    .btn-download .dl-icon { font-size: 20px; line-height: 1; }
+    .btn-download:disabled { opacity: .6; cursor: wait; transform: none; }
+
+    .hint { font-size: 12px; color: var(--ink-soft); margin-top: 6px; letter-spacing: .03em; }
+
+    /* ---- 預覽區域 (A4 寬高比) ---- */
+    #stage-wrap { width: 100%; overflow: hidden; }
+    #stage { margin-top: 30px; transform-origin: top left; }
+
+    .sheet {
+      background: #fff;
+      width: 794px;
+      height: 1122px;
+      overflow: hidden;
+      margin: 0 auto 26px;
+      padding: 44px 50px 36px;
+      position: relative;
+      box-shadow: 0 24px 60px -30px rgba(80,60,50,0.5);
+      color: #1a1714;
+      display: flex;
+      flex-direction: column;
+      break-after: page;
+    }
+    .sheet:last-child { break-after: auto; }
+
+    .ws-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .ws-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--rule); padding-bottom: 10px; margin-bottom: 6px; flex-shrink: 0; }
+    .ws-head .title { font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 24px; letter-spacing: .08em; color: var(--accent-deep); }
+    .ws-head .meta { text-align: right; font-size: 12.5px; color: #4a4035; line-height: 1.8; }
+    .name-field { border-bottom: 1.2px solid #555; display: inline-block; min-width: 140px; }
+    
+    .ws-subbar { display: flex; justify-content: space-between; font-size: 12px; color: #5c534c; padding: 7px 2px 0; letter-spacing: .04em; }
+    
+    .instruction { 
+      margin: 10px 0; 
+      font-size: 13px; 
+      line-height: 1.6; 
+      background: #fdfaf5; 
+      border-left: 4px solid var(--accent); 
+      border-right: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px; 
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* 商店價目表區 (長者找答案的重要視覺輔助) */
+    .store-menu {
+      background: #fdfcf9;
+      border: 2px dashed var(--line-strong);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .store-menu-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin-bottom: 6px;
+      text-align: center;
+      letter-spacing: .15em;
+    }
+    .store-items-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px 12px;
+    }
+    .menu-item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #f0e6da;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .menu-item-name { font-weight: 500; color: #221e1a; }
+    .menu-item-price { font-weight: 700; color: var(--accent); font-family: 'Noto Serif TC', serif; }
+
+    /* 題目容器 */
+    .ws-questions { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; gap: var(--row-gap, 12px); min-height: 0; }
+
+    /* 題目單列 (等比縮放) */
+    .qrow {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #dcd3c5;
+      background: #fffdfc;
+      border-radius: 10px;
+      padding: 0.4em 0.8em;
+      flex-shrink: 0;
+      page-break-inside: avoid;
+      gap: 0.6em;
+    }
+    .qnum { font-weight: 700; color: var(--accent-deep); min-width: 1.6em; font-size: 0.85em; }
+    
+    .q-main { display: flex; flex-direction: column; flex: 1; gap: 0.3em; }
+    .q-desc { font-size: 0.8em; font-weight: 500; line-height: 1.4; color: #1a1714; }
+    .q-visual-cash { display: flex; align-items: center; gap: 0.3em; flex-wrap: wrap; margin-top: 0.1em; }
+    
+    /* 金幣與鈔票 CSS 擬真視覺樣式 */
+    .cash-coin {
+      width: 1.8em; height: 1.8em;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65em;
+      font-weight: 700;
+      border: 1.5px solid rgba(0,0,0,0.15);
+      box-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+    }
+    .cash-coin.c50 { background: radial-gradient(circle, #fce68a, #d4a31a); color: #4e3200; border-color: #aa8100; }
+    .cash-coin.c10 { background: radial-gradient(circle, #ecd0a5, #b88f50); color: #3b2809; border-color: #8c672d; }
+    .cash-coin.c5 { background: radial-gradient(circle, #fad58c, #cf9d42); color: #422d05; border-color: #9c6e1e; }
+    .cash-coin.c1 { background: radial-gradient(circle, #e6b293, #c58661); color: #3d210f; border-color: #9c5c37; }
+
+    .cash-bill {
+      height: 1.5em;
+      padding: 0 0.5em;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65em;
+      font-weight: 700;
+      border: 1.2px solid rgba(0,0,0,0.18);
+      box-shadow: 1px 1px 2px rgba(0,0,0,0.12);
+      letter-spacing: 0.05em;
+    }
+    .cash-bill.b100 { background: #f2a6a6; color: #6d1b1b; border-color: #b04646; }
+    .cash-bill.b500 { background: #cfc2a9; color: #473a24; border-color: #8c7e65; }
+
+    /* 右側作答區：寬敞的答題空格，長輩好書寫 */
+    .q-ans-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3em;
+      min-width: 7.5em;
+      flex-shrink: 0;
+    }
+    .q-ans-title { font-size: 0.55em; color: var(--ink-soft); font-weight: 500; text-align: right; width: 100%; }
+    .q-ans-box {
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      background: #fff;
+      width: 5.5em;
+      height: 2.1em;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 0.6em;
+      position: relative;
+    }
+    .q-ans-box::after {
+      content: "元";
+      font-size: 0.7em;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-left: 0.3em;
+    }
+    .q-ans-box .ans-val {
+      color: var(--answer);
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 1.1em;
+    }
+
+    .ws-foot {
+      flex-shrink: 0;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line-strong);
+      padding-top: 8px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: .05em;
+    }
+    .ws-foot .designer { font-weight: 600; color: var(--accent-deep); }
+
+    /* ---- 解答頁樣式 ---- */
+    .answer-tag { display: inline-block; background: var(--answer); color: #fff; font-size: 11px; padding: 3px 12px; border-radius: 14px; letter-spacing: .18em; margin-bottom: 4px; }
+    .ans-item { break-inside: avoid; border-bottom: 1px dotted var(--line-strong); padding: 5px 0; display: flex; align-items: baseline; }
+    .ans-item .ai-num { color: var(--accent-deep); font-weight: 700; margin-right: 8px; flex-shrink: 0; }
+    .ans-item .ai-val { color: var(--answer); font-family: 'Noto Serif TC', serif; font-weight: 600; }
+
+    /* 手機響應式修正 */
+    @media (max-width: 768px) {
+      body { padding: 18px 12px 60px; overflow-x: hidden; }
+      header.app h1 { font-size: 24px; }
+      header.app .sub { font-size: 12px; }
+      .panel { padding: 18px 16px; border-radius: 12px; margin-bottom: 16px; }
+      .panel h2 { font-size: 15px; margin-bottom: 14px; }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .toggles { gap: 14px; }
+      .seedrow { flex-wrap: wrap; }
+      .seedrow .field { max-width: none !important; flex: 1 1 140px; }
+      .actions { gap: 10px; }
+      button.btn { padding: 12px 22px; font-size: 14px; }
+      .btn-download { font-size: 16px; padding: 15px 28px; width: 100%; justify-content: center; }
+      
+      #stage-wrap { width: 100%; overflow: hidden; }
+      #stage {
+        transform-origin: top left;
+        transform: scale(var(--mobile-scale, 0.44));
+        width: 794px;
+      }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .panel, header.app, .no-print { display: none !important; }
+      #stage { margin: 0; }
+      .sheet { box-shadow: none; margin: 0; width: 794px; height: 1122px; page-break-after: always; }
+      .sheet:last-child { page-break-after: auto; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="app">
+    <div class="eyebrow">Reminiscence & Occupational Therapy</div>
+    <h1>懷舊買物認知紙本教案生成器</h1>
+    <div class="sub">懷舊商店與市場情境模擬 · 算總價與找零錢 · 適合輕度失智、高齡長輩數感與生活功能維持</div>
+  </header>
+
+  <div class="panel no-print">
+    <h2>懷舊商店主題</h2>
+    <div class="chips" id="storeChips">
+      <span class="chip on" data-store="grocery">古早味柑仔店</span>
+      <span class="chip" data-store="market">傳統菜市場</span>
+      <span class="chip" data-store="snack">廟口老街小吃</span>
+    </div>
+    <div class="hint">選擇不同商店，題目的物品、價格與敘述會自動切換為對應的懷舊記憶情境！</div>
+  </div>
+
+  <div class="panel no-print">
+    <h2>題目與難度設定</h2>
+    <div class="grid">
+      <div class="field">
+        <label>作答題型</label>
+        <select id="taskType">
+          <option value="total_price" selected>算總價（買 2~3 樣東西花多少錢？）</option>
+          <option value="change_cash">找零錢（用大鈔付錢，找回多少錢？）</option>
+          <option value="mixed">混合題型（算總價＋找零錢）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>難度與金幣等級</label>
+        <select id="level">
+          <option value="1">第一級 · 入門（10元/5元/1元，不進位）</option>
+          <option value="2" selected>第二級 · 標準（含50元/10元，偶有找零）</option>
+          <option value="3">第三級 · 進階（百元鈔付錢、找零與雙重計算）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>每張題數（自動控高不溢出）</label>
+        <select id="perPage">
+          <option value="4">4 題（字體最大，適合重度視障）</option>
+          <option value="5">5 題</option>
+          <option value="6" selected>6 題（最推薦黃金排版）</option>
+          <option value="7">7 題</option>
+          <option value="8">8 題（字體較小）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>生成張數</label>
+        <select id="numSheets">
+          <option value="1" selected>1 張</option>
+          <option value="2">2 張</option>
+          <option value="3">3 張</option>
+          <option value="4">4 張</option>
+          <option value="5">5 張</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>視覺硬幣/鈔票輔助</label>
+        <select id="showCoins">
+          <option value="1" selected>顯示（有精美錢幣輔助）</option>
+          <option value="0">不顯示（純文字敘述）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel no-print">
+    <h2>輸出與重構</h2>
+    <div class="seedrow">
+      <div class="field" style="max-width:220px;">
+        <label>亂數種子（可重現）</label>
+        <input type="number" id="seed" value="1950" min="1">
+      </div>
+      <button class="btn btn-ghost" id="randSeed" style="height:42px;">隨機種子</button>
+    </div>
+    <div class="toggles" style="margin-top:18px;">
+      <label class="switch"><input type="checkbox" id="showInstr" checked>顯示長輩作答引導說明</label>
+      <label class="switch"><input type="checkbox" id="showAns" checked>附解答頁（方便對答案）</label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-regen" id="genBtn">↻ 重新生成題目</button>
+      <button class="btn btn-download" id="pdfBtn">
+        <span class="dl-icon">⬇</span> 下載 A4 紙本 PDF
+      </button>
+    </div>
+  </div>
+
+  <div id="stage-wrap">
+    <div id="stage"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 懷舊商店價目表配置 ===== */
+const STORE_DATA = {
+  grocery: {
+    title: "阿嬤的古早味柑仔店 價目表",
+    items: [
+      { name: "彈珠汽水", prices: [15, 20, 25] },
+      { name: "明星花露水", prices: [45, 60, 80] },
+      { name: "麵茶粉", prices: [12, 15, 18] },
+      { name: "黑糖麥芽糖", prices: [8, 10, 12] },
+      { name: "紅椒逼逼糖", prices: [3, 5, 6] },
+      { name: "黑人牙膏", prices: [25, 35, 45] },
+      { name: "王子麵", prices: [6, 8, 10] },
+      { name: "大白兔奶糖", prices: [10, 15, 20] },
+      { name: "古早味涼糕", prices: [15, 18, 22] },
+      { name: "椰子糖", prices: [7, 10, 12] }
+    ]
+  },
+  market: {
+    title: "傳統黃昏市場菜攤 價目表",
+    items: [
+      { name: "新鮮高麗菜", prices: [25, 35, 45] },
+      { name: "一把青蔥", prices: [10, 15, 20] },
+      { name: "紅蘿蔔", prices: [8, 12, 15] },
+      { name: "土雞蛋一顆", prices: [5, 7, 8] },
+      { name: "牛頭牌沙茶醬", prices: [40, 50, 65] },
+      { name: "大蒜一串", prices: [18, 25, 30] },
+      { name: "一袋地瓜", prices: [20, 30, 40] },
+      { name: "白蘿蔔", prices: [12, 15, 18] },
+      { name: "嫩豆腐一盒", prices: [10, 12, 15] },
+      { name: "生薑一塊", prices: [7, 10, 12] }
+    ]
+  },
+  snack: {
+    title: "廟口老街懷舊小吃 價目表",
+    items: [
+      { name: "香噴噴滷肉飯", prices: [25, 30, 35] },
+      { name: "手工貢丸湯", prices: [20, 25, 30] },
+      { name: "紅豆餅一個", prices: [8, 10, 12] },
+      { name: "古早味刨冰", prices: [35, 45, 50] },
+      { name: "烤香腸一根", prices: [20, 25, 35] },
+      { name: "清蒸肉圓", prices: [30, 35, 40] },
+      { name: "冬瓜茶一杯", prices: [10, 15, 20] },
+      { name: "炸大腸包小腸", prices: [45, 55, 65] },
+      { name: "花生豆花", prices: [25, 30, 35] },
+      { name: "碗粿一碗", prices: [25, 30, 35] }
+    ]
+  }
+};
+
+/* ===== 隨機產生器與基本工具 ===== */
+let RNG = makeRng(1950);
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rnd = () => RNG();
+const ri = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+const shuffle = arr => {
+  const clone = [...arr];
+  for (let i = clone.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [clone[i], clone[j]] = [clone[j], clone[i]];
+  }
+  return clone;
+};
+
+/* ===== 錢幣視覺輔助渲染函數 ===== */
+function renderCashVisual(amount) {
+  let rem = amount;
+  let html = '';
+  
+  // 500元鈔
+  const b500 = Math.floor(rem / 500);
+  rem %= 500;
+  for(let i=0; i<b500; i++) html += `<span class="cash-bill b500">伍佰元</span>`;
+
+  // 100元鈔
+  const b100 = Math.floor(rem / 100);
+  rem %= 100;
+  for(let i=0; i<b100; i++) html += `<span class="cash-bill b100">壹佰元</span>`;
+
+  // 50元幣
+  const c50 = Math.floor(rem / 50);
+  rem %= 50;
+  for(let i=0; i<c50; i++) html += `<span class="cash-coin c50">50</span>`;
+
+  // 10元幣
+  const c10 = Math.floor(rem / 10);
+  rem %= 10;
+  for(let i=0; i<c10; i++) html += `<span class="cash-coin c10">10</span>`;
+
+  // 5元幣
+  const c5 = Math.floor(rem / 5);
+  rem %= 5;
+  for(let i=0; i<c5; i++) html += `<span class="cash-coin c5">5</span>`;
+
+  // 1元幣
+  const c1 = rem;
+  for(let i=0; i<c1; i++) html += `<span class="cash-coin c1">1</span>`;
+
+  return html;
+}
+
+/* ===== 核心題目工廠 ===== */
+function makeMarketQuestion(storeKey, taskType, level) {
+  const store = STORE_DATA[storeKey];
+  const lvIndex = level - 1; // 0, 1, 2 對應 價目表三種不同難度的定價
+  
+  // 隨機選2到3個商品
+  const numItems = (level === 1) ? 2 : ri(2, 3);
+  const selectedItems = shuffle(store.items).slice(0, numItems).map(item => {
+    return {
+      name: item.name,
+      price: item.prices[lvIndex]
+    };
+  });
+
+  const sumPrice = selectedItems.reduce((acc, curr) => acc + curr.price, 0);
+  
+  // 決定實際出題類型 (若設定為mixed，隨機選一種)
+  let actualType = taskType;
+  if (taskType === 'mixed') {
+    actualType = (rnd() > 0.5) ? 'total_price' : 'change_cash';
+  }
+
+  if (actualType === 'total_price') {
+    // 題型一：算總價
+    let desc = '';
+    if (selectedItems.length === 2) {
+      desc = `長輩上街買了 <strong>${selectedItems[0].name}</strong>（${selectedItems[0].price}元） 和 <strong>${selectedItems[1].name}</strong>（${selectedItems[1].price}元），請算一算，一共要付多少元？`;
+    } else {
+      desc = `長輩想買 <strong>${selectedItems[0].name}</strong>（${selectedItems[0].price}元）、<strong>${selectedItems[1].name}</strong>（${selectedItems[1].price}元） 與 <strong>${selectedItems[2].name}</strong>（${selectedItems[2].price}元），請問一共是多少元？`;
+    }
+    
+    return {
+      type: 'total_price',
+      desc: desc,
+      items: selectedItems,
+      targetPrice: sumPrice, // 正解
+      payAmount: null,
+      change: null,
+      visualCash: sumPrice // 要視覺化顯示的錢幣金額 (算總價則顯示總價，讓長輩可以直接數)
+    };
+  } else {
+    // 題型二：找零錢
+    // 依據總價決定適合的付款大鈔
+    let payAmount = 50;
+    if (sumPrice > 350) payAmount = 500;
+    else if (sumPrice > 150) payAmount = 500; // 500元找零
+    else if (sumPrice > 80) payAmount = 200;  // 100元兩張 或 200元
+    else if (sumPrice > 40) payAmount = 100;
+    else payAmount = 50;
+
+    // 難度微調：確保付款金額一定大於總價
+    if (payAmount <= sumPrice) {
+      payAmount = sumPrice <= 80 ? 100 : 500;
+    }
+
+    const change = payAmount - sumPrice;
+    
+    let desc = `長輩買了 <strong>${selectedItems[0].name}</strong>（${selectedItems[0].price}元）與 <strong>${selectedItems[1].name}</strong>（${selectedItems[1].price}元），拿出了一張 <strong>${payAmount}元</strong> 的鈔票付錢，請問老闆應該要找回多少元？`;
+    if (selectedItems.length === 3) {
+      desc = `長輩買了 <strong>${selectedItems[0].name}</strong>（${selectedItems[0].price}元）、<strong>${selectedItems[1].name}</strong>（${selectedItems[1].price}元）與 <strong>${selectedItems[2].name}</strong>（${selectedItems[2].price}元），拿出 <strong>${payAmount}元</strong> 付錢，請問要找回多少元？`;
+    }
+
+    return {
+      type: 'change_cash',
+      desc: desc,
+      items: selectedItems,
+      targetPrice: change, // 正解為找零金額
+      payAmount: payAmount,
+      change: change,
+      visualCash: payAmount // 找零題則在視覺上顯示長輩「拿出的錢」，刺激推理
+    };
+  }
+}
+
+/* ===== 渲染控制組件 ===== */
+let answerKey = [];
+
+function buildSheet(cfg, sheetIdx) {
+  const store = STORE_DATA[cfg.store];
+  const lvIndex = cfg.level - 1;
+
+  // 1. 生成上方商店價目表 HTML
+  let menuItemsHtml = '';
+  store.items.forEach(item => {
+    menuItemsHtml += `
+      <div class="menu-item-card">
+        <span class="menu-item-name">${item.name}</span>
+        <span class="menu-item-price">${item.prices[lvIndex]}元</span>
+      </div>
+    `;
+  });
+
+  const menuHtml = `
+    <div class="store-menu">
+      <div class="store-menu-title">🛒 【${store.title}】 （請根據此價目表作答）</div>
+      <div class="store-items-grid">${menuItemsHtml}</div>
+    </div>
+  `;
+
+  // 2. 依序產生題目
+  let rows = '';
+  for (let i = 0; i < cfg.perPage; i++) {
+    const q = makeMarketQuestion(cfg.store, cfg.taskType, cfg.level);
+    const qNum = i + 1;
+    
+    // 記錄解答
+    answerKey.push({
+      sheetIdx: sheetIdx + 1,
+      n: qNum,
+      type: q.type,
+      desc: q.desc,
+      ans: q.targetPrice,
+      items: q.items,
+      pay: q.payAmount,
+      change: q.change
+    });
+
+    const cashVisualHtml = cfg.showCoins ? `
+      <div class="q-visual-cash">
+        <span style="font-size:0.65em;color:#6a5e53;font-weight:600;margin-right:4px;">
+          ${q.type === 'total_price' ? '💡 數一數共是多少元：' : '👛 拿出的付款錢幣：'}
+        </span>
+        ${renderCashVisual(q.visualCash)}
+      </div>
+    ` : '';
+
+    const ansLabel = q.type === 'total_price' ? '一共要付' : '應找回';
+
+    rows += `
+      <div class="qrow">
+        <div class="qnum">${qNum}.</div>
+        <div class="q-main">
+          <div class="q-desc">${q.desc}</div>
+          ${cashVisualHtml}
+        </div>
+        <div class="q-ans-zone">
+          <div class="q-ans-title">✍️ ${ansLabel}</div>
+          <div class="q-ans-box">
+            <span class="ans-val">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 3. 說明框
+  const instructionText = cfg.showInstr ? `
+    <div class="instruction">
+      <strong>👵👴 貼心作答引導：</strong><br>
+      1. 請先看上方的<b>「商店價目表」</b>找出商品的價錢。<br>
+      2. 算一算總共要多少錢，或是拿大鈔付錢後需要找回多少錢。<br>
+      3. 可以利用題目下方的<b>「硬幣和鈔票圖案」</b>數數看，把正確答案寫在右邊紅框內喔！
+    </div>
+  ` : '';
+
+  const levelName = { 1: '第一級 入門 (輕鬆數)', 2: '第二級 標準 (日常買菜)', 3: '第三級 進階 (精算找零)' }[cfg.level];
+  const typeName = { total_price: '計算總價', change_cash: '付錢找零', mixed: '買物與找零綜合訓練' }[cfg.taskType];
+
+  return `
+    <div class="sheet" style="font-size: ${cfg.fsize}px;">
+      <div class="ws-head">
+        <div class="title">買物算帳與認知維持紙本教案</div>
+        <div class="meta">
+          姓名：<span class="name-field">&nbsp;</span><br>
+          日期：______ 年 ____ 月 ____ 日
+        </div>
+      </div>
+      <div class="ws-subbar">
+        <span>情境：${store.title.split(' ')[0]}　|　難度：${levelName}</span>
+        <span>第 ${sheetIdx + 1} 張　|　種子：${cfg.seed}</span>
+      </div>
+      <div class="ws-body">
+        ${menuHtml}
+        ${instructionText}
+        <div class="ws-questions">${rows}</div>
+      </div>
+      <div class="ws-foot">
+        <span class="designer">設計者：職能治療認知復健推廣團隊</span>
+        <span>情境式生活數學・日常功能與大腦活化</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ===== 產生解答頁面 ===== */
+function buildAnswerSheet(allKeys, cfg) {
+  let blocks = '';
+  
+  allKeys.forEach(sk => {
+    const items = sk.items.map(a => {
+      let detail = '';
+      if (a.type === 'total_price') {
+        const formula = a.items.map(i => `${i.name}${i.price}元`).join(' + ');
+        detail = `<span style="color:#5c534c;font-size:0.7em;margin-left:6px;">(${formula})</span>`;
+      } else {
+        const sum = a.pay - a.ans;
+        detail = `<span style="color:#5c534c;font-size:0.7em;margin-left:6px;">(付${a.pay}元 - 買物共${sum}元)</span>`;
+      }
+
+      return `
+        <div class="ans-item">
+          <span class="ai-num">第 ${a.n} 題.</span>
+          <span class="ai-val">${a.ans} 元</span>
+          ${detail}
+        </div>
+      `;
+    }).join('');
+
+    blocks += `
+      <div style="margin-bottom: 14px; break-inside: avoid;">
+        <div style="font-family:'Noto Serif TC',serif;font-weight:700;font-size:14px;color:var(--accent-deep);margin-bottom:6px;border-left:3px solid var(--accent-blue);padding-left:6px;">
+          第 ${sk.sheetIdx} 張答案
+        </div>
+        ${items}
+      </div>
+    `;
+  });
+
+  return `
+    <div class="sheet">
+      <div class="ws-head">
+        <div class="title">解答頁 (治療師與家屬對帳專用)</div>
+        <div class="meta">種子：${cfg.seed}<br>共 ${cfg.numSheets} 張</div>
+      </div>
+      <div class="ws-body" style="padding-top: 10px;">
+        <span class="answer-tag">ANSWER KEY</span>
+        <div class="instruction" style="border-color: var(--answer); background: #fdf2f0; margin-bottom:16px;">
+          <strong>提示：</strong>本解答頁提供長輩選購商品的個別價格與計算公式，方便引導與核對。
+        </div>
+        <div style="columns: 2; column-gap: 32px; margin-top: 8px;">
+          ${blocks}
+        </div>
+      </div>
+      <div class="ws-foot">
+        <span class="designer">設計者：職能治療認知復健推廣團隊</span>
+        <span>解答頁</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ===== 彙整並生成整體 HTML ===== */
+function buildAll(cfg) {
+  RNG = makeRng(cfg.seed);
+  let html = '';
+  const allKeys = [];
+  
+  for (let s = 0; s < cfg.numSheets; s++) {
+    answerKey = [];
+    html += buildSheet(cfg, s);
+    allKeys.push({ sheetIdx: s + 1, items: [...answerKey] });
+  }
+  
+  if (cfg.showAns) {
+    html += buildAnswerSheet(allKeys, cfg);
+  }
+  return html;
+}
+
+/* ===== 核心配置、字體決定與動態高度適應 ===== */
+function getFsizeForPerPage(pp) {
+  // 依題數決定基礎比例，之後由 fitAllSheets 實測微調
+  if (pp <= 4) return 32;
+  if (pp <= 5) return 29;
+  if (pp <= 6) return 26;
+  if (pp <= 7) return 23;
+  return 20;
+}
+
+function gather() {
+  const selectedStore = document.querySelector('#storeChips .chip.on').dataset.store;
+  const perPage = parseInt($('perPage').value);
+  return {
+    store: selectedStore,
+    taskType: $('taskType').value,
+    level: parseInt($('level').value),
+    perPage: perPage,
+    numSheets: parseInt($('numSheets').value),
+    showCoins: $('showCoins').value === '1',
+    seed: parseInt($('seed').value) || 1950,
+    showInstr: $('showInstr').checked,
+    showAns: $('showAns').checked,
+    fsize: getFsizeForPerPage(perPage)
+  };
+}
+
+const $ = id => document.getElementById(id);
+
+// 商店標籤選取切換
+$('storeChips').addEventListener('click', e => {
+  if (!e.target.classList.contains('chip')) return;
+  document.querySelectorAll('#storeChips .chip').forEach(c => c.classList.remove('on'));
+  e.target.classList.add('on');
+  render();
+});
+
+$('randSeed').addEventListener('click', () => {
+  $('seed').value = Math.floor(Math.random() * 9000) + 1000;
+  render();
+});
+
+function render() {
+  $('stage').innerHTML = buildAll(gather());
+  fitAllSheets();
+  applyMobileScale();
+}
+
+/* ===== 動態高度微調防止超出 A4 (794px * 1122px) ===== */
+function fitAllSheets() {
+  const sheets = document.querySelectorAll('#stage .sheet');
+  sheets.forEach(sheet => {
+    const body = sheet.querySelector('.ws-body');
+    if (!body) return;
+    const qbox = sheet.querySelector('.ws-questions');
+
+    if (qbox) {
+      const rows = qbox.querySelectorAll('.qrow');
+      if (!rows.length) return;
+      
+      const footTop = () => sheet.querySelector('.ws-foot').getBoundingClientRect().top;
+      const lastBottom = () => rows[rows.length - 1].getBoundingClientRect().bottom;
+      
+      let fs = parseFloat(sheet.style.fontSize) || 24;
+      const baseFs = fs;
+      let guard = 0;
+      
+      // 1) 溢出則遞減字體
+      while (lastBottom() > footTop() - 10 && fs > 11 && guard < 100) {
+        fs -= 0.5;
+        sheet.style.fontSize = fs + 'px';
+        guard++;
+      }
+      
+      // 2) 空間過剩則在不超過基礎設定下微調放大
+      guard = 0;
+      while (fs < baseFs && lastBottom() < footTop() - 25 && guard < 60) {
+        const prev = fs;
+        fs += 0.5;
+        sheet.style.fontSize = fs + 'px';
+        if (lastBottom() > footTop() - 10) {
+          sheet.style.fontSize = prev + 'px';
+          break;
+        }
+        guard++;
+      }
+    } else {
+      // 解答頁自適應
+      let guard = 0;
+      while (body.scrollHeight > body.clientHeight + 1 && guard < 60) {
+        const ansItems = body.querySelectorAll('.ans-item');
+        if (!ansItems.length) break;
+        ansItems.forEach(it => {
+          const cfs = parseFloat(it.style.fontSize) || 14;
+          it.style.fontSize = Math.max(10, cfs - 0.5) + 'px';
+        });
+        guard++;
+      }
+    }
+  });
+}
+
+/* ===== 手機版縮放功能 ===== */
+function applyMobileScale() {
+  if (window.__pdfExporting) return;
+  const wrap = document.getElementById('stage-wrap');
+  const stage = document.getElementById('stage');
+  if (!wrap || !stage) return;
+  
+  if (window.innerWidth > 768) {
+    stage.style.removeProperty('--mobile-scale');
+    wrap.style.removeProperty('height');
+    return;
+  }
+  
+  const avail = wrap.clientWidth || (window.innerWidth - 24);
+  const scale = avail / 794;
+  stage.style.setProperty('--mobile-scale', scale.toFixed(4));
+  
+  const realH = stage.scrollHeight;
+  wrap.style.height = Math.ceil(realH * scale) + 'px';
+}
+
+window.addEventListener('resize', applyMobileScale);
+
+/* ===== 完美 PDF 導出流程 ===== */
+$('pdfBtn').addEventListener('click', async () => {
+  const btn = $('pdfBtn');
+  const oldText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="dl-icon">⏳</span> 正在排版並繪製中…';
+
+  const stageEl = $('stage');
+  const wrapEl = document.getElementById('stage-wrap');
+  const prevStageStyle = stageEl.getAttribute('style') || '';
+  const prevWrapStyle = wrapEl.getAttribute('style') || '';
+  
+  // 設定 PDF 匯出旗標，還原成 A4 真實大小進行擷取
+  window.__pdfExporting = true;
+  stageEl.style.setProperty('transform', 'none', 'important');
+  stageEl.style.setProperty('width', '794px', 'important');
+  stageEl.style.removeProperty('--mobile-scale');
+  wrapEl.style.removeProperty('height');
+  wrapEl.style.overflow = 'visible';
+
+  render();
+  await new Promise(r => setTimeout(r, 300));
+  fitAllSheets();
+  await new Promise(r => setTimeout(r, 150));
+
+  const h2c = window.html2canvas;
+  const JsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+
+  async function captureSheet(el) {
+    const prevShadow = el.style.boxShadow;
+    const prevMargin = el.style.margin;
+    el.style.boxShadow = 'none';
+    el.style.margin = '0';
+    const SW = 794, SH = 1122;
+    const canvas = await h2c(el, {
+      scale: 2.2, // 提高解析度使印刷清晰
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: SW,
+      height: SH,
+      windowWidth: SW,
+      windowHeight: SH,
+      scrollX: 0,
+      scrollY: 0
+    });
+    el.style.boxShadow = prevShadow;
+    el.style.margin = prevMargin;
+    return canvas;
+  }
+
+  try {
+    if (!h2c || !JsPDFCtor) {
+      throw new Error('lib-missing');
+    }
+
+    const A4W = 210, A4H = 297;
+    const pdf = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const sheets = document.querySelectorAll('#stage .sheet');
+
+    for (let i = 0; i < sheets.length; i++) {
+      const canvas = await captureSheet(sheets[i]);
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, 0, A4W, A4H - 0.4, undefined, 'FAST');
+    }
+    
+    const storeName = STORE_DATA[gather().store].title.split(' ')[0];
+    pdf.save(`懷舊買物教案_${storeName}_種子${$('seed').value}.pdf`);
+
+  } catch (e) {
+    console.error('PDF 產生失敗:', e);
+    alert('PDF 匯出失敗。請檢查網路連線或稍候再試；若仍失敗，您可直接使用瀏覽器的列印功能 (Ctrl/Cmd + P) 並選取「另存為 PDF」。');
+  } finally {
+    // 復原手機版預覽樣式
+    window.__pdfExporting = false;
+    stageEl.setAttribute('style', prevStageStyle);
+    wrapEl.setAttribute('style', prevWrapStyle);
+    applyMobileScale();
+    btn.disabled = false;
+    btn.innerHTML = oldText;
+  }
+});
+
+// 表單異動時自動重繪
+$('taskType').addEventListener('change', render);
+$('level').addEventListener('change', render);
+$('perPage').addEventListener('change', render);
+$('numSheets').addEventListener('change', render);
+$('showCoins').addEventListener('change', render);
+$('showInstr').addEventListener('change', render);
+$('showAns').addEventListener('change', render);
+$('seed').addEventListener('input', render);
+$('genBtn').addEventListener('click', render);
+
+// 初始化渲染
+render();
+
+// 字體載入完畢後重新校正
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    fitAllSheets();
+    applyMobileScale();
+  });
+}
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    fitAllSheets();
+    applyMobileScale();
+  }, 150);
+});
+</script>
+</body>
+</html>
